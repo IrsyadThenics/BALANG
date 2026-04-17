@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -131,7 +130,7 @@ class _AddReportPageState extends State<AddReportPage> {
     );
 
     if (pickedFile != null) {
-      final bytes = await File(pickedFile.path).readAsBytes();
+      final bytes = await pickedFile.readAsBytes();
       setState(() {
         _base64Image = base64Encode(bytes);
       });
@@ -140,6 +139,16 @@ class _AddReportPageState extends State<AddReportPage> {
 
   Future<void> _saveReport() async {
     if (!_formKey.currentState!.validate()) return;
+
+    if (_base64Image == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Silakan upload gambar barang terlebih dahulu'),
+          backgroundColor: Colors.red,
+        ),
+      );
+      return;
+    }
 
     setState(() => _isLoading = true);
 
@@ -198,10 +207,11 @@ class _AddReportPageState extends State<AddReportPage> {
         reportData['createdAt'] = FieldValue.serverTimestamp();
         await FirebaseFirestore.instance.collection('reports').add(reportData);
 
-        if (mounted)
+        if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
             const SnackBar(content: Text('Laporan berhasil dikirim!')),
           );
+        }
       }
 
       if (mounted) Navigator.pop(context);

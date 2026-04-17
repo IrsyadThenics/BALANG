@@ -14,6 +14,8 @@ import 'screens/history/history_page.dart';
 import 'screens/profile/profile_page.dart';
 import 'screens/home/notification_page.dart'; 
 import 'screens/home/add_report_page.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
+import 'services/notification_service.dart';
 
 
 void main() async {
@@ -21,6 +23,13 @@ void main() async {
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
   );
+
+  // Initialize Notification Service
+  await NotificationService.initialize();
+
+  // Set the background messaging handler early on
+  FirebaseMessaging.onBackgroundMessage(NotificationService.firebaseMessagingBackgroundHandler);
+
   runApp(const BalangApp());
 }
 
